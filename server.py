@@ -8,13 +8,17 @@ from flask_cors import CORS
 import logging
 
 # 设置日志
+handlers = [logging.StreamHandler(sys.stdout)]
+try:
+    # 尝试添加文件日志，如果在只读文件系统（如Vercel）上则忽略
+    handlers.append(logging.FileHandler('/var/log/m3u8player.log'))
+except OSError:
+    pass
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.FileHandler('/var/log/m3u8player.log'),
-        logging.StreamHandler(sys.stdout)
-    ]
+    handlers=handlers
 )
 
 logger = logging.getLogger(__name__)
